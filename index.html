@@ -169,8 +169,13 @@ function pick(){var a=C.map(function(_,i){return i}),i,j,t;
   for(i=a.length-1;i>0;i--){j=rnd(i+1);t=a[i];a[i]=a[j];a[j]=t;}
   return a.slice(0,3).map(function(k){return{k:k,r:rar()}});}
 function z(n){return (n<10?"0":"")+n;}
-function artPath(k){return k<22?"cards/major/"+z(k):"cards/"+["wands","cups","swords","pentacles"][Math.floor((k-22)/14)]+"/"+z((k-22)%14+1);}
-function loadArt(front,k){var ex=["png","jpg","jpeg","webp"],i=0,img=new Image();img.alt="";img.className="art";
+function artPath(k){
+  if(k<22){return "cards/major/"+(k===3?23:(k>=6?k+18:k));}
+  var s=Math.floor((k-22)/14),r=(k-22)%14,nm=r<10?String(r+1):["Page","Knight","Queen","King"][r-10];
+  if(s===2&&r===9)nm="10 (4)";
+  return "cards/"+["wands","cups","swords","pentacles"][s]+"/"+encodeURIComponent(nm);
+}
+function loadArt(front,k){var ex=["png","jpg","jpeg","webp","PNG","JPG"],i=0,img=new Image();img.alt="";img.className="art";
   img.onload=function(){front.insertBefore(img,front.firstChild);front.classList.add("hasimg");};
   img.onerror=function(){i++;if(i<ex.length)img.src=artPath(k)+"."+ex[i];};
   img.src=artPath(k)+"."+ex[0];}
