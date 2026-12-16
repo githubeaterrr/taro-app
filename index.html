@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Таро: расклад на три карты</title>
-<meta name="claude:search" content="Прототип таро-приложения для Telegram Mini App. Перемешайте колоду, получите расклад на три карты (прошлое, настоящее, будущее) и откройте каждую с анимацией переворота. Карты имеют редкость как в коллекционных играх: серебряная, золотая, перламутровая и алмазная. Тёмное мистическое оформление.">
+<meta name="claude:search" content="Прототип таро-приложения для Telegram Mini App. Перемешайте колоду, получите расклад на три карты (прошлое, настоящее, будущее) и откройте каждую с анимацией переворота. Карты имеют редкость как в коллекционных играх: серебряная, золотая, перламутровая и алмазная. Полная колода из 78 карт, у каждой своё толкование для прошлого, настоящего и будущего. Тёмное мистическое оформление.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,7 @@
 <style>
 :root{
   --bg:#120d24;--bg2:#271b47;--gold:#d8b46a;--text:#efe8f7;--muted:#a99fc2;
-  --disp:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --back:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 330' preserveAspectRatio='xMidYMid slice'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='75%25'><stop offset='0' stop-color='%23473a85'/><stop offset='1' stop-color='%23150e2e'/></radialGradient></defs><rect width='200' height='330' fill='url(%23g)'/><g fill='none' stroke='%23d8b46a' stroke-width='1.6'><rect x='9' y='9' width='182' height='312' rx='11'/><rect x='17' y='17' width='166' height='296' rx='7' stroke-opacity='.55'/><circle cx='100' cy='165' r='62'/><circle cx='100' cy='165' r='50' stroke-opacity='.55'/><path d='M100 92L111 154 173 165 111 176 100 238 89 176 27 165 89 154Z'/><path d='M100 120L106 159 145 165 106 171 100 210 94 171 55 165 94 159Z' stroke-opacity='.7'/></g><g fill='%23d8b46a'><circle cx='100' cy='165' r='5'/><circle cx='100' cy='50' r='17'/><circle cx='100' cy='280' r='17'/><circle cx='42' cy='60' r='2'/><circle cx='158' cy='60' r='2'/><circle cx='42' cy='270' r='2'/><circle cx='158' cy='270' r='2'/></g><circle cx='107' cy='46' r='15' fill='%23241a52'/><circle cx='107' cy='276' r='15' fill='%23241a52'/></svg>");--disp:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3eefb;--bg2:#e3d9f5;--gold:#7a5a1c;--text:#241a3d;--muted:#625878;color-scheme:light}}
@@ -32,18 +32,21 @@ h1{font-family:var(--disp);font-weight:600;font-size:clamp(20px,6vw,28px);letter
 .card.flipped .inner{transform:rotateY(180deg)}
 .card:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
 .face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35)}
-.back{background:repeating-conic-gradient(from 45deg,#3d2c6c 0 25%,#2b1f50 0 50%) 0 0/18px 18px;border:2px solid var(--gold)}
-.back::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(28px,9vw,48px);color:var(--gold);text-shadow:0 0 14px rgba(216,180,106,.7)}
+.back{background:var(--back) center/cover;border:2px solid var(--gold)}
 .card.flipped .back{pointer-events:none}
 .front{transform:rotateY(180deg);border:3px solid var(--bd);background:var(--fill);color:#1d1530;padding:7px 4px}
 .front::before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--bd) 70%,#fff);border-radius:8px;opacity:.7;pointer-events:none}
 .front::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-80%);pointer-events:none;mix-blend-mode:soft-light}
 .card.flipped .front::after{animation:shine 1.6s .8s ease-out 1 forwards}
 @keyframes shine{to{transform:translateX(80%)}}
-.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;width:100%;text-align:center;padding:4px 2px}
+.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;width:100%;text-align:center;padding:8px 2px 6px;border-radius:7px;color:#f6e6b4;background:radial-gradient(circle,rgba(246,230,180,.22) 1px,transparent 1.6px) 0 0/10px 10px,radial-gradient(circle at 50% 40%,#8a2a32,#3b1020 78%)}
 .num{font-family:var(--disp);font-size:11px}
-.glyph{width:70%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(28px,9.5vw,50px);line-height:1;background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 2px var(--bd),0 0 14px rgba(255,255,255,.4)}
+.glyph{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(26px,8.5vw,46px);line-height:1;color:#3b1020;background:radial-gradient(circle,#fff3c4 0,#f0c14e 55%,#c8932a 100%);box-shadow:0 0 0 3px #3b1020,0 0 0 5px #f0c14e,0 0 18px rgba(240,193,78,.7)}
 .nm{font-family:var(--disp);font-weight:600;font-size:clamp(8px,2.6vw,12px);line-height:1.2;overflow-wrap:anywhere}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
+.front.hasimg .glyph{visibility:hidden}
+.front.hasimg .c{background:linear-gradient(transparent 60%,rgba(0,0,0,.78))}
+.front.hasimg .num,.front.hasimg .nm,.front.hasimg .rar{text-shadow:0 1px 3px #000}
 .rar{font-size:clamp(9px,2.6vw,11px);font-weight:500}
 .r-silver{--bd:#9aa3b2;--fill:linear-gradient(160deg,#f4f6fa,#c4cad6 45%,#eef0f5 70%,#aab2c0)}
 .r-gold{--bd:#c8932a;--fill:linear-gradient(160deg,#fff3c4,#f0c14e 42%,#fff0b0 68%,#d29a2c)}
@@ -56,7 +59,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:clamp(20px,6vw,28px);letter
 .slot .ph{transition:box-shadow .6s .5s}
 @keyframes deal{from{transform:translateY(120px) scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .deck{position:relative;width:84px;height:130px;margin-top:4px}
-.deck i{position:absolute;inset:0;border-radius:9px;border:2px solid var(--gold);background:repeating-conic-gradient(from 45deg,#3d2c6c 0 25%,#2b1f50 0 50%) 0 0/14px 14px}
+.deck i{position:absolute;inset:0;border-radius:9px;border:2px solid var(--gold);background:var(--back) center/cover}
 .deck i:nth-child(1){transform:translate(-3px,3px)}.deck i:nth-child(2){transform:translate(-1.5px,1.5px)}
 .deck.shuf i:nth-child(1){animation:s1 .9s ease-in-out}
 .deck.shuf i:nth-child(2){animation:s2 .9s ease-in-out}
@@ -113,6 +116,50 @@ var C=[
 ["XX","Суд","♪","Зов к обновлению, прощение, итоги."],
 ["XXI","Мир","◎","Завершённость, целостность, достижение."]
 ];
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+var M=[
+["Раньше вы смело шагнули в неизвестность, и этот опыт остался с вами.","Сейчас подходящее время для лёгкого, смелого шага без лишних сомнений.","Впереди новое начинание, к которому стоит идти с открытым сердцем."],
+["Раньше вы умели добиваться своего, и эти навыки ещё пригодятся.","Сейчас у вас есть всё нужное: ресурсы, ум и воля. Пора действовать.","Впереди время, когда ваши замыслы смогут воплотиться."],
+["Раньше вы многое чувствовали, но не говорили вслух, и это знание с вами до сих пор.","Сейчас слушайте интуицию: ответ скрыт не в словах, а в ощущениях.","Впереди откроется тайна, но только если хватит терпения."],
+["В прошлом вас окружали забота и рост, это ваш запас сил.","Сейчас у вас период изобилия: творите, заботьтесь о себе и близких.","Впереди рост и плодородное время для идей и отношений."],
+["Раньше вы опирались на правила и порядок, и это дало надёжную опору.","Сейчас нужны дисциплина и чёткие границы.","Впереди придётся взять ответственность и выстроить надёжную структуру."],
+["Вас формировали традиции и чужой авторитет.","Сейчас совет наставника или проверенный путь надёжнее экспериментов.","Впереди встреча с мудрым человеком или обучение, которое многое даст."],
+["В прошлом был важный выбор сердца, он определил многое.","Сейчас вы выбираете между желанным и правильным. Слушайте себя, а не давление.","Впереди значимый союз или выбор, где важна честность с самим собой."],
+["Раньше вы упорно шли к цели и многого добились силой воли.","Сейчас держите курс: победа зависит от самообладания.","Впереди рывок вперёд, если удержите контроль над собой."],
+["Раньше вы проявили мужество и мягкую стойкость.","Сейчас побеждает не напор, а спокойствие и терпение.","Впереди испытание, с которым вы справитесь без грубой силы."],
+["В прошлом было время уединения и размышлений.","Сейчас полезно побыть наедине с собой и найти внутренний ориентир.","Впереди поиск смысла, который приведёт к ясности."],
+["Раньше судьба сделала поворот, и вы всё ещё ощущаете его.","Сейчас колесо вращается: перемены идут, примите их.","Впереди удачный поворот, если будете готовы им воспользоваться."],
+["Раньше вы получили то, что заслужили, и вынесли урок.","Сейчас важны честность, факты и взвешенные решения.","Впереди справедливый итог: что посеяно, то и вырастет."],
+["Раньше вам пришлось остановиться и посмотреть на всё иначе.","Сейчас нужна пауза, не торопите события.","Впереди новый взгляд на ситуацию ценой небольшой жертвы."],
+["Раньше завершился важный этап, освободив место новому.","Сейчас отпустите то, что отжило: это не конец, а смена кожи.","Впереди глубокое обновление."],
+["Раньше вы искали баланс и научились ждать.","Сейчас действуйте плавно: золотая середина лучше крайностей.","Впереди гармония и исцеление, если не спешить."],
+["Раньше вас держала привязанность или соблазн.","Сейчас присмотритесь, что вас держит: цепи слабее, чем кажутся.","Впереди искушение, но выбор остаётся за вами."],
+["Раньше рухнуло то, что держалось на иллюзиях.","Сейчас возможны резкие перемены: они расчищают место для настоящего.","Впереди потрясение, после которого станет яснее."],
+["Раньше вы пережили трудное время, и надежда вернулась.","Сейчас вдохновение и вера в лучшее ведут вас вперёд.","Впереди исцеление и исполнение тихой мечты."],
+["Раньше вы блуждали в тревогах и догадках.","Сейчас не всё ясно: не принимайте решений на эмоциях.","Впереди скрытое станет явным, туман рассеется."],
+["В прошлом были радость и успех, это ваш источник сил.","Сейчас ясность, тепло и удача на вашей стороне.","Впереди светлый период и признание."],
+["Раньше вы подвели итоги и извлекли урок.","Сейчас зовёт обновление: простите себя и других.","Впереди важное решение, которое откроет новый этап."],
+["Раньше вы завершили важное дело и достигли цельности.","Сейчас вы близки к полному завершению, цените пройденный путь.","Впереди успешный финал и начало нового круга."]
+];
+var S=[["Жезлов","♣","в делах и стремлениях"],["Кубков","♥","в чувствах и отношениях"],["Мечей","♠","в мыслях и решениях"],["Пентаклей","♦","в деньгах и работе"]];
+var K=[
+["Туз","A","# когда-то зародилось что-то новое, и оно до сих пор влияет на вас.","# открывается новая возможность, не упустите её.","# скоро появится шанс начать с чистого листа."],
+["Двойка","2","# вам приходилось выбирать между двумя путями.","# вы стоите перед выбором и взвешиваете варианты.","# предстоит выбор, к которому лучше подготовиться."],
+["Тройка","3","# был период роста и первых результатов.","# идёт рост, подключайте других людей.","# вас ждут расширение и первые плоды."],
+["Четвёрка","4","# вы долго держались за стабильность.","# наступила пауза, время закрепить достигнутое.","# впереди устойчивость, но важно не застояться."],
+["Пятёрка","5","# была борьба или потеря, которая многому научила.","# сейчас напряжение и испытание.","# возможны трудности, но они пройдут."],
+["Шестёрка","6","# вам помогли, или вы помогли кому-то.","# налаживается гармония, помощь рядом.","# впереди облегчение и поддержка."],
+["Семёрка","7","# вы проверяли себя и защищали своё.","# нужны стойкость и стратегия.","# предстоит проверка, не сдавайтесь."],
+["Восьмёрка","8","# вы много работали и двигались вперёд.","# всё приходит в движение, важна последовательность.","# ждёт ускорение событий."],
+["Девятка","9","# вы прошли почти весь путь.","# вы близки к цели, осталось немного.","# вы подойдёте к результату."],
+["Десятка","10","# один большой этап завершился.","# подходит к концу цикл, и это пора принять.","# скоро завершится большой этап и начнётся новый."],
+["Паж","Пж","# вы получили первые знания или весть.","# вы учитесь, пробуете и открыты новому.","# придёт весть или молодая энергия."],
+["Рыцарь","Рц","# вы действовали быстро и напористо.","# требуется движение, но без спешки.","# вас ждут активные события."],
+["Королева","Кв","# вам помогали забота и зрелость.","# опирайтесь на интуицию и мягкую уверенность.","# придут зрелость и спокойная опора."],
+["Король","Кл","# вы или кто-то рядом брали на себя ответственность.","# нужны решительность и контроль.","# вам предстоит взять руководство на себя."]
+];
+C=C.map(function(c,i){return [c[0],c[1],c[2],M[i]];});
+S.forEach(function(s){K.forEach(function(k){C.push([k[1],k[0]+" "+s[0],s[1],[k[2],k[3],k[4]].map(function(x){return x.replace("#",cap(s[2]));})]);});});
 var R=[["silver","Серебряная",50],["gold","Золотая",30],["pearl","Перламутровая",15],["diamond","Алмазная",5]];
 var P=["Прошлое","Настоящее","Будущее"],spread=document.getElementById('spread'),read=document.getElementById('read'),deck=document.getElementById('deck'),go=document.getElementById('go');
 var hand=[],opened=0;
@@ -121,6 +168,12 @@ function rar(){var x=rnd(100),s=0,i;for(i=0;i<R.length;i++){s+=R[i][2];if(x<s)re
 function pick(){var a=C.map(function(_,i){return i}),i,j,t;
   for(i=a.length-1;i>0;i--){j=rnd(i+1);t=a[i];a[i]=a[j];a[j]=t;}
   return a.slice(0,3).map(function(k){return{k:k,r:rar()}});}
+function z(n){return (n<10?"0":"")+n;}
+function artPath(k){return k<22?"cards/major/"+z(k):"cards/"+["wands","cups","swords","pentacles"][Math.floor((k-22)/14)]+"/"+z((k-22)%14+1);}
+function loadArt(front,k){var ex=["png","jpg","jpeg","webp"],i=0,img=new Image();img.alt="";img.className="art";
+  img.onload=function(){front.insertBefore(img,front.firstChild);front.classList.add("hasimg");};
+  img.onerror=function(){i++;if(i<ex.length)img.src=artPath(k)+"."+ex[i];};
+  img.src=artPath(k)+"."+ex[0];}
 function build(){
   spread.innerHTML='';
   P.forEach(function(p,i){
@@ -140,7 +193,7 @@ function deal(){
       b.className='card';b.style.setProperty('--d',(i*0.18)+'s');
       b.setAttribute('aria-label',P[i]+': закрытая карта, нажмите чтобы открыть');
       b.innerHTML='<div class="inner"><div class="face back"></div><div class="face front r-'+h.r[0]+'"><div class="c"><span class="num">'+c[0]+'</span><span class="glyph">'+c[2]+'</span><span class="nm">'+c[1]+'</span><span class="rar">'+h.r[1]+'</span></div></div></div>';
-      b.addEventListener('click',function(){flip(b,i)});
+      loadArt(b.querySelector('.front'),h.k);b.addEventListener('click',function(){flip(b,i)});
       document.getElementById('ph'+i).appendChild(b);
     });
     go.disabled=false;
@@ -155,7 +208,7 @@ function flip(b,i){
   if(opened===0)read.innerHTML='';
   opened++;
   var p=document.createElement('p');
-  p.innerHTML='<b>'+P[i]+': '+c[1]+'.</b> '+c[3]+' <span class="hint">('+h.r[1]+' карта)</span>';
+  p.innerHTML='<b>'+P[i]+': '+c[1]+'.</b> '+c[3][i]+' <span class="hint">('+h.r[1]+' карта)</span>';
   setTimeout(function(){read.appendChild(p);},450);
 }
 go.addEventListener('click',deal);
